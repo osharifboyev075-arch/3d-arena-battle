@@ -287,7 +287,7 @@ func _update_orbs(delta: float) -> void:
         var orb: MeshInstance3D = item["node"]
         item["life"] -= delta
         orb.global_position += item["velocity"] * delta
-        var remove_orb := item["life"] <= 0.0
+        var remove_orb: bool = item["life"] <= 0.0
         for target in targets:
             if is_instance_valid(target) and orb.global_position.distance_to(target.global_position) < 0.9:
                 target.visible = false
