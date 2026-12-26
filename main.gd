@@ -142,10 +142,10 @@ func _build_hud() -> void:
     var controls := HBoxContainer.new()
     controls.position = Vector2(18, 560)
     hud.add_child(controls)
-    _add_button(controls, "◀", func(): move_vector.x = -1.0)
-    _add_button(controls, "▲", func(): move_vector.y = -1.0)
-    _add_button(controls, "▼", func(): move_vector.y = 1.0)
-    _add_button(controls, "▶", func(): move_vector.x = 1.0)
+    _add_move_button(controls, "◀", Vector2(-1, 0))
+    _add_move_button(controls, "▲", Vector2(0, -1))
+    _add_move_button(controls, "▼", Vector2(0, 1))
+    _add_move_button(controls, "▶", Vector2(1, 0))
     var fire := Button.new()
     fire.text = "ENERGY"
     fire.custom_minimum_size = Vector2(110, 64)
@@ -156,6 +156,14 @@ func _build_hud() -> void:
     help.text = "WASD / touch buttons to move • Tap ENERGY to launch a glowing orb"
     help.position = Vector2(18, 690)
     hud.add_child(help)
+
+func _add_move_button(parent: Node, text_value: String, vector: Vector2) -> void:
+    var button := Button.new()
+    button.text = text_value
+    button.custom_minimum_size = Vector2(72, 64)
+    button.button_down.connect(func(): move_vector = vector)
+    button.button_up.connect(func(): move_vector = Vector2.ZERO)
+    parent.add_child(button)
 
 func _add_button(parent: Node, text_value: String, action: Callable) -> void:
     var button := Button.new()
@@ -235,7 +243,7 @@ func _physics_process(delta: float) -> void:
         _broadcast_state()
 
 func _broadcast_state() -> void:
-    rpc_unreliable("receive_player_state", multiplayer.get_unique_id(), player.global_position, player.rotation.y)
+    rpc("receive_player_state", multiplayer.get_unique_id(), player.global_position, player.rotation.y)
 
 @rpc("any_peer", "call_remote", "unreliable")
 func receive_player_state(peer_id: int, position: Vector3, yaw: float) -> void:
